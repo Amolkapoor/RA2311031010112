@@ -1,23 +1,24 @@
-# Notification App (Backend)
+# Backend
 
-Run the backend (Node.js + Express) which serves APIs and accepts frontend logs.
+Express server that serves notifications and handles logging.
 
-Install and start:
+## Start
 
-```powershell
-cd notification_app_be
+```bash
 npm install
 npm start
 ```
 
-API highlights:
-- `GET /api/notifications?top=n` — Returns top `n` unread notifications using priority scoring.
-- `POST /api/notifications/mark-read` — Body `{ id }` to mark notification read.
-- `POST /api/logs` — Accepts client logs (forwarded to the logging middleware).
+Server runs on port 4000.
 
-All request/response logging goes through the `logging-middleware` in the project root.
+## API
 
-Security note: This demo uses a simple pre-shared access code to protect API endpoints as required.
-- Access code (default): `QkbpxH`
-- The backend reads `ACCESS_CODE` from environment or falls back to the default.
-- Frontend includes this code in the `x-access-code` request header for API calls.
+- `GET /api/notifications?limit=10&page=0` — Get notifications
+- `GET /api/notifications?notification_type=Placement` — Filter by type
+- `POST /api/logs` — Send logs from frontend
+
+All requests need the `x-access-code: QkbpxH` header.
+
+## How It Works
+
+Notifications get scored by type (Placement=3, Result=2, Event=1) and how recent they are. Newer notifications score higher. Everything is logged to `logs/app.log`.

@@ -1,22 +1,10 @@
-# Campus Notifications Microservice
+# Campus Notifications
 
-A full-stack application providing a Priority Inbox for campus notifications. Implements Stages 1 & 2.
+A simple notification system for campus updates. Shows Placement, Result, and Event notifications sorted by priority and date.
 
-## Project Structure
+## Running It
 
-```
-├── logging-middleware/          # Shared logging utility
-├── notification_app_be/         # Backend (Node.js + Express)
-├── notification_app_fe/         # Static frontend (Stage 1)
-├── notification_app_fe_react/   # React/Next.js frontend (Stage 2)
-├── notification_system_design.md # Design documentation
-├── .gitignore                   # Git ignore rules
-└── README.md                    # This file
-```
-
-## Quick Start
-
-### Backend (Stage 1 & 2 API Server)
+### Backend
 
 ```bash
 cd notification_app_be
@@ -24,11 +12,9 @@ npm install
 npm start
 ```
 
-Runs on **http://localhost:4000**
+Runs on http://localhost:4000
 
-**API Documentation:** See [notification_system_design.md](notification_system_design.md)
-
-### Frontend - Stage 2 (React/Next.js)
+### Frontend
 
 ```bash
 cd notification_app_fe_react
@@ -36,30 +22,17 @@ npm install
 npm run dev
 ```
 
-Runs on **http://localhost:3000**
+Runs on http://localhost:3000
 
-## Key Features
+## What It Does
 
-### Stage 1: Priority Inbox API
-- GET `/api/notifications` with query parameters: `limit`, `page`, `notification_type`
-- Priority scoring: Placement > Result > Event, weighted by recency
-- Access code authentication: `QkbpxH`
-- Centralized logging middleware
+- Shows all notifications in a list with tabs for filtering
+- Sorts by type (Placement > Result > Event) and newest first
+- Search to find specific notifications
+- Pagination to browse through notifications
+- Material UI for styling
+- All requests need access code: `QkbpxH`
 
-### Stage 2: React Frontend
-- Responsive UI with Material UI styling
-- Display all notifications with pagination
-- Filter by notification type (Placement, Result, Event)
-- Real-time updates from backend API
-- Robust error handling
-- Mobile & desktop views
+## Setup
 
-## Requirements
-- Node.js 16+
-- npm or yarn
-- Backend and frontend run on separate ports (4000 & 3000)
-
-## Documentation
-- [Design Document](notification_system_design.md) — Architecture and API specs
-- [Backend README](notification_app_be/README.md) — Backend setup
-- [Frontend README](notification_app_fe_react/README.md) — Frontend setup
+Need Node.js 16+. Run both servers (backend on 4000, frontend on 3000). See individual READMEs for more details.

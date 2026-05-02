@@ -1,12 +1,9 @@
-Logging Middleware
-==================
+# Logging
 
-Small Node.js logging middleware used across the project.
+Simple logging for the app. Writes everything to `logs/app.log` as JSON lines.
 
-Exports:
-- `loggerMiddleware(req,res,next)` — Express middleware that logs incoming requests and responses.
-- `logger` — programmatic logger with `.info()`, `.warn()`, `.error()` that write to `logs/app.log`.
+Use `logger.info()`, `logger.warn()`, `logger.error()` in code.
 
-Guidelines:
-- Do not use `console.log` in application code; use `logger` instead.
-- Frontend can send logs to the backend `/api/logs` endpoint which delegates to `logger`.
+The middleware automatically logs all requests and responses with timing.
+
+No console.log - use the logger instead.
