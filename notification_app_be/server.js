@@ -27,13 +27,17 @@ app.use('/', express.static(path.join(__dirname, '..', 'notification_app_fe')));
 // Protect API endpoints with pre-shared access code
 app.use('/api', requireAccessCode);
 
-// In-memory sample notifications
+// In-memory sample notifications with Stage 1 API format
 let notifications = [
-  { id: '1', title: 'Campus Placement Drive - Company A', type: 'placement', weight: 9, read: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString() },
-  { id: '2', title: 'Cultural Fest this weekend', type: 'event', weight: 3, read: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString() },
-  { id: '3', title: 'Results released for Semester 1', type: 'result', weight: 8, read: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString() },
-  { id: '4', title: 'Resume workshop', type: 'event', weight: 4, read: true, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString() },
-  { id: '5', title: 'Company B Hiring Round', type: 'placement', weight: 7, read: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString() }
+  { ID: 'd146095a-0d86-4a34-9e69-3900a14576bc', Type: 'Result', Message: 'mid-sem', Timestamp: '2026-04-22 17:51:30' },
+  { ID: 'b283218f-ea5a-4b7c-93a9-1f2f240d64b0', Type: 'Placement', Message: 'CSX Corporation hiring', Timestamp: '2026-04-22 17:51:18' },
+  { ID: '81589ada-0ad3-4f77-9554-f52fb558e09d', Type: 'Event', Message: 'farewell', Timestamp: '2026-04-22 17:51:06' },
+  { ID: '0005513a-142b-4bbc-8678-eefec65e1ede', Type: 'Result', Message: 'mid-sem', Timestamp: '2026-04-22 17:50:54' },
+  { ID: 'ea836726-c25e-4f21-a72f-544a6af8a37f', Type: 'Result', Message: 'project-review', Timestamp: '2026-04-22 17:50:42' },
+  { ID: '003cb427-8fc6-47f7-bb00-be228f6b0d2c', Type: 'Result', Message: 'external', Timestamp: '2026-04-22 17:50:30' },
+  { ID: '1cfce5ee-ad37-4894-8946-d707627176a5', Type: 'Event', Message: 'tech-fest', Timestamp: '2026-04-22 17:50:06' },
+  { ID: 'cf2885a6-45ac-4ba0-b548-6e9e9d4c52c8', Type: 'Result', Message: 'project-review', Timestamp: '2026-04-22 17:49:54' },
+  { ID: '8a7412bd-6065-4d09-8501-a37f11cc848b', Type: 'Placement', Message: 'Advanced Micro Devices Inc. hiring', Timestamp: '2026-04-22 17:49:42' }
 ];
 
 function typePriority(type) {
@@ -45,41 +49,48 @@ function typePriority(type) {
   }
 }
 
-function recencyScore(createdAt) {
-  const ageMs = Date.now() - new Date(createdAt).getTime();
+function parseTimestamp(ts) {
+  const d = new Date(ts);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
+function recencyScore(timestamp) {
+  const ageMs = Date.now() - parseTimestamp(timestamp).getTime();
   const days = ageMs / (1000 * 60 * 60 * 24);
-  return Math.max(0, 1 - days / 30); // 1 for newest, decays over 30 days
+  return Math.max(0, 1 - days / 30);
 }
 
 function priorityScore(n) {
-  return (n.weight || 0) * typePriority(n.type) * (recencyScore(n.createdAt) + 0.1);
+  return typePriority(n.Type) * (recencyScore(n.Timestamp) + 0.1);
 }
 
-// Returns top N unread notifications (Priority Inbox)
+// Returns notifications with query parameters: limit, page, notification_type
 app.get('/api/notifications', (req, res) => {
-  const top = parseInt(req.query.top || '10', 10);
-  const unread = notifications.filter(n => !n.read);
-  const prioritized = unread.slice().sort((a, b) => priorityScore(b) - priorityScore(a));
-  const topN = prioritized.slice(0, top);
-  logger.info('fetch.priority', { top: top, returned: topN.length });
-  res.json({ topN, allUnread: unread.length });
-});
-
-app.get('/api/notifications/all', (req, res) => {
-  res.json({ notifications });
-});
-
-app.post('/api/notifications/mark-read', (req, res) => {
-  const { id } = req.body || {};
-  const found = notifications.find(n => n.id === id);
-  if (!found) {
-    logger.warn('mark-read.missing', { id });
-    return res.status(404).json({ error: 'not found' });
+  const limit = parseInt(req.query.limit || '10', 10);
+  const page = parseInt(req.query.page || '0', 10);
+  const notificationType = req.query.notification_type;
+  
+  let filtered = notifications.slice();
+  
+  if (notificationType) {
+    filtered = filtered.filter(n => n.Type.toLowerCase() === notificationType.toLowerCase());
   }
-  found.read = true;
-  logger.info('mark-read', { id });
-  res.json({ ok: true, id });
+  
+  filtered.sort((a, b) => priorityScore(b) - priorityScore(a));
+  
+  const start = page * limit;
+  const end = start + limit;
+  const paginated = filtered.slice(start, end);
+  
+  logger.info('fetch.notifications', { limit, page, type: notificationType, returned: paginated.length });
+  res.json({ 
+    notifications: paginated,
+    total: filtered.length,
+    page,
+    limit
+  });
 });
+
 
 // Endpoint to receive logs from frontend clients
 app.post('/api/logs', (req, res) => {
